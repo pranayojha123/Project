@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>3-Day Health Progress Tracker — Responsive</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-1:#f6f9ff;
+    --bg-2:#eef6fb;
+    --card:#ffffff;
+    --muted:#64748b;
+    --accent-start:#6366f1;
+    --accent-end:#06b6d4;
+    --radius:12px;
+    --shadow:0 10px 30px rgba(16,24,40,0.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    background: radial-gradient(900px 380px at 8% 6%, rgba(99,102,241,0.06), transparent 10%), linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    color:#0f172a;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    padding:28px;
+     font-family: 'Arial', sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+            backdrop-filter: blur(1px);
+            background-image: url(https://img.freepik.com/premium-photo/woman-practice-yoga-template-white-green-namaste-copy-space_759575-11182.jpg?w=1480);
+  }
+
+  .wrap{ max-width:1200px; margin:0 auto; display:block; }
+
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;
+  }
+  .title-left{ display:flex; gap:12px; align-items:center; }
+  h1{ margin:0; font-size:20px; font-weight:700; color:#0f172a; }
+  p.lead{ margin:0; color:var(--muted); font-size:13px; }
+
+  /* Responsive grid: auto-fit with minmax so columns adapt */
+  .cards{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap:18px;
+    align-items:stretch;
+  }
+
+  /* Card compact sizing */
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.96), var(--card));
+    border-radius:var(--radius);
+    padding:14px;
+    box-shadow:var(--shadow);
+    border:1px solid rgba(15,23,42,0.04);
+    transition:transform .22s ease, box-shadow .22s ease;
+    min-height:230px; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .card:hover{ transform:translateY(-6px); box-shadow:0 18px 44px rgba(15,23,42,0.07); }
+
+  .card-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .day{ font-weight:700; font-size:15px; color:#0f172a; }
+  .date{ color:var(--muted); font-size:12px; margin-top:4px; }
+
+  .metric-row{ display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .icon-box{ width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:10px; flex-shrink:0; background:linear-gradient(180deg, rgba(99,102,241,0.08), rgba(6,182,212,0.03)); }
+  .metric-info{ flex:1; }
+  .metric-title{ font-size:12px; color:var(--muted); margin:0; }
+  .metric-value{ font-weight:700; font-size:15px; margin-top:6px; color:#0f172a; }
+
+  /* Smaller progress bar */
+  .bar{ height:8px; width:100%; background:#eef6ff; border-radius:999px; overflow:hidden; margin-top:8px; }
+  .bar > i{ display:block; height:100%; width:0%; background: linear-gradient(90deg,var(--accent-start),var(--accent-end)); border-radius:999px; transition: width .75s cubic-bezier(.2,.9,.3,1); }
+
+  .tiny-grid{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; color:var(--muted); font-size:12px; }
+
+  /* edit row smaller */
+  .edit-row{ display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+  input[type="number"]{ padding:7px 8px; border-radius:8px; border:1px solid #e6eefc; width:92px; font-size:13px; }
+  .save-btn{ padding:7px 10px; border-radius:8px; background:#10b981; color:#fff; border:none; cursor:pointer; font-weight:700; font-size:13px; }
+
+  /* Trend area */
+  .trend{ background:linear-gradient(180deg, rgba(255,255,255,0.98), #fff); padding:18px; margin-top:22px; border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid rgba(15,23,42,0.04); }
+  .controls{ display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .btn{ padding:8px 12px; border-radius:10px; font-weight:600; font-size:13px; border:none; cursor:pointer; background:#f1f5f9; color:#0f172a; transition: all .16s ease; }
+  .btn.active{ background: linear-gradient(90deg,var(--accent-start),var(--accent-end)); color:white; box-shadow: 0 6px 20px rgba(6,182,212,0.08); transform:translateY(-2px); }
+
+  .chart-wrap{ display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; margin-top:12px; }
+  .chart{ flex:1 1 700px; min-height:260px; }
+  .stats{ width:220px; display:flex; flex-direction:column; gap:8px; }
+  .stat-pill{ background:#fbfbff; border-radius:10px; padding:10px; border:1px solid rgba(15,23,42,0.03); display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:13px; }
+
+  /* Responsive tweaks for very large screens to ensure nice spacing */
+  @media (min-width:1300px){
+    .card{ min-height:240px; padding:16px; }
+    h1{ font-size:22px; }
+  }
+
+  @media (max-width:700px){
+    .card{ padding:12px; min-height:220px; }
+    .metric-value{ font-size:14px; }
+    input[type="number"]{ width:86px; font-size:13px; padding:6px; }
+    .chart{ min-height:220px; }
+  }
+
+  /* small helpers */
+  .muted{ color:var(--muted); font-size:12px; }
+  .small{ font-size:12px; color:var(--muted); }
+
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title-left">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="#eef6ff"/><path d="M6 12h12M12 6v12" stroke="#6366f1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <h1>3-Day Health Progress Tracker</h1>
+          <p class="lead">Editable — responsive layout: shows as many cards per row as fit your screen.</p>
+        </div>
+      </div>
+      <div class="muted">Last updated: <span id="lastUpdated">—</span></div>
+    </header>
+
+    <section class="cards" id="cards" aria-label="Daily metrics">
+      <!-- JS will inject cards here -->
+    </section>
+
+    <section class="trend" aria-label="Trends">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0;font-size:16px;font-weight:700;">Trend Analysis</h2>
+          <p class="small" style="margin:6px 0 0;">Click a metric to visualize its trend across the 3 days. Updates instantly.</p>
+        </div>
+        <div class="controls" role="tablist" aria-label="Metric selector">
+          <button class="btn active" data-metric="steps">Steps</button>
+          <button class="btn" data-metric="sleep">Sleep</button>
+          <button class="btn" data-metric="weight">Weight</button>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart" id="chartArea" aria-hidden></div>
+        <aside class="stats" aria-hidden>
+          <div class="stat-pill"><div>Average</div><div id="avgVal">—</div></div>
+          <div class="stat-pill"><div>Best</div><div id="bestVal">—</div></div>
+          <div class="stat-pill"><div>Change</div><div id="trendVal">—</div></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+<script>
+/* Responsive editable dashboard (auto-date, localStorage persistence).
+   Primary change from previous: responsive card grid + smaller card sizing to fit 3 in a row on most laptops.
+*/
+
+const defaultData = [
+  { weight:70.5, steps:4200, sleep:7.2, spo2:98, temp:37.0 },
+  { weight:70.3, steps:7800, sleep:5.1, spo2:97, temp:36.8 },
+  { weight:70.6, steps:12400, sleep:7.7, spo2:99, temp:36.6 }
+];
+
+const STORAGE_KEY = 'progress3d_responsive_v1';
+
+function computeDates(){
+  const today = new Date();
+  const arr = [];
+  for(let i=2;i>=0;i--){
+    const d = new Date(today); d.setDate(today.getDate() - i);
+    arr.push({ dateISO: d.toISOString().slice(0,10), pretty: d.toLocaleDateString() });
+  }
+  return arr;
+}
+
+function loadData(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  let data;
+  if (raw){
+    try { data = JSON.parse(raw); } catch(e){ data = null; }
+  }
+  if (!data){
+    const dates = computeDates();
+    data = defaultData.map((d, idx) => ({
+      date: dates[idx].dateISO,
+      datePretty: dates[idx].pretty,
+      weight: d.weight, steps: d.steps, sleep: d.sleep, spo2: d.spo2, temp: d.temp
+    }));
+    saveData(data);
+  }
+  return data;
+}
+function saveData(d){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+  document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+}
+
+/* formatting */
+const fmt = {
+  steps: v => v.toLocaleString(),
+  weight: v => v.toFixed(1),
+  sleep: v => v.toFixed(1)
+};
+
+/* Render responsive cards */
+function renderCards(data){
+  const container = document.getElementById('cards');
+  container.innerHTML = '';
+  data.forEach((d, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div>
+        <div class="card-head">
+          <div>
+            <div class="day">Day ${idx+1}</div>
+            <div class="date">${d.date} • ${d.datePretty}</div>
+          </div>
+          <div class="muted">${d.spo2}% SpO₂</div>
+        </div>
+
+        <div class="metric-row">
+          <div class="icon-box" aria-hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 10h18M12 2v20" stroke="#4f46e5" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </div>
+          <div class="metric-info">
+            <p class="metric-title">Weight (kg)</p>
+            <div class="metric-value weight-val">${fmt.weight(d.weight)}</div>
+            <div class="bar"><i class="weight-bar" style="width:0%"></i></div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="icon-box" aria-hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 19l4-10 4 6 6-9" stroke="#06b6d4" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="metric-info">
+            <p class="metric-title">Steps</p>
+            <div class="metric-value steps-val">${fmt.steps(d.steps)}</div>
+            <div class="bar"><i class="steps-bar" style="width:0%"></i></div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="icon-box" aria-hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z" stroke="#7c3aed" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="metric-info">
+            <p class="metric-title">Sleep (hrs)</p>
+            <div class="metric-value sleep-val">${fmt.sleep(d.sleep)}</div>
+            <div class="bar"><i class="sleep-bar" style="width:0%"></i></div>
+          </div>
+        </div>
+
+        <div class="tiny-grid">
+          <div>Temp <strong class="temp-val">${d.temp.toFixed(1)}°C</strong></div>
+          <div class="muted">SpO₂ <strong>${d.spo2}%</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="edit-row">
+          <label class="small">Weight</label><input type="number" step="0.1" min="30" class="inp-weight" value="${d.weight}">
+          <label class="small">Steps</label><input type="number" step="1" min="0" class="inp-steps" value="${d.steps}">
+          <label class="small">Sleep</label><input type="number" step="0.1" min="0" class="inp-sleep" value="${d.sleep}">
+          <button class="save-btn">Save</button>
+        </div>
+        <div class="small" style="margin-top:8px;color:var(--muted)">Edit values and click Save. Values persist in your browser.</div>
+      </div>
+    `;
+    container.appendChild(card);
+
+    // set initial bars (animated shortly after attach)
+    setTimeout(()=> {
+      const wBar = Math.min(100, (d.weight / 90) * 100);
+      const sBar = Math.min(100, (d.steps / 15000) * 100);
+      const slBar = Math.min(100, (d.sleep / 10) * 100);
+      card.querySelector('.weight-bar').style.width = wBar + '%';
+      card.querySelector('.steps-bar').style.width = sBar + '%';
+      card.querySelector('.sleep-bar').style.width = slBar + '%';
+    }, 60);
+
+    // wiring save button
+    card.querySelector('.save-btn').addEventListener('click', ()=> {
+      const newW = parseFloat(card.querySelector('.inp-weight').value) || 0;
+      const newS = parseInt(card.querySelector('.inp-steps').value) || 0;
+      const newL = parseFloat(card.querySelector('.inp-sleep').value) || 0;
+
+      // update text
+      card.querySelector('.weight-val').textContent = fmt.weight(newW);
+      card.querySelector('.steps-val').textContent = fmt.steps(newS);
+      card.querySelector('.sleep-val').textContent = fmt.sleep(newL);
+
+      // update bars
+      card.querySelector('.weight-bar').style.width = Math.min(100, (newW / 90)*100) + '%';
+      card.querySelector('.steps-bar').style.width = Math.min(100, (newS / 15000)*100) + '%';
+      card.querySelector('.sleep-bar').style.width = Math.min(100, (newL / 10)*100) + '%';
+
+      // update global state and persist
+      globalData[idx].weight = newW;
+      globalData[idx].steps = newS;
+      globalData[idx].sleep = newL;
+      saveData(globalData);
+      renderChart(currentMetric);
+    });
+  });
+}
+
+/* Chart rendering (SVG) */
+function renderChart(metric){
+  const chartEl = document.getElementById('chartArea');
+  chartEl.innerHTML = '';
+  const width = Math.max(520, chartEl.clientWidth || 700);
+  const height = 280;
+  const padding = {l:38, r:20, t:18, b:36};
+  const innerW = width - padding.l - padding.r;
+  const innerH = height - padding.t - padding.b;
+
+  const values = globalData.map(d=>d[metric]);
+  const labels = globalData.map(d=>d.date);
+
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const yMin = Math.min(min, metric === 'weight' ? 0 : min);
+  const yMax = (max === 0 ? 1 : max) * 1.12;
+
+  function yScale(v){ return padding.t + innerH - ((v - yMin) / (yMax - yMin)) * innerH; }
+  function xAt(i){ return padding.l + (i/(values.length-1)) * innerW; }
+
+  const points = values.map((v,i)=> ({x:xAt(i), y:yScale(v)}));
+  const smooth = makeSmoothPath(points);
+
+  const xmlns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(xmlns,'svg');
+  svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+
+  // grid
+  const steps = 4;
+  for(let i=0;i<=steps;i++){
+    const yy = padding.t + (i/steps)*innerH;
+    const line = document.createElementNS(xmlns,'line'); line.setAttribute('x1',padding.l); line.setAttribute('x2',width-padding.r); line.setAttribute('y1',yy); line.setAttribute('y2',yy);
+    line.setAttribute('stroke','#eef6ff'); line.setAttribute('stroke-width', i===steps?1.2:1);
+    svg.appendChild(line);
+
+    const val = (yMax - (i/steps)*(yMax-yMin));
+    const txt = document.createElementNS(xmlns,'text'); txt.setAttribute('x',8); txt.setAttribute('y',yy+4); txt.setAttribute('font-size',11); txt.setAttribute('fill','#94a3b8');
+    txt.textContent = metric === 'steps' ? Math.round(val).toLocaleString() : (metric==='weight'?val.toFixed(1):val.toFixed(1));
+    svg.appendChild(txt);
+  }
+
+  // gradient area
+  const defs = document.createElementNS(xmlns,'defs');
+  const grad = document.createElementNS(xmlns,'linearGradient'); grad.setAttribute('id','g3'); grad.setAttribute('x1','0'); grad.setAttribute('x2','0'); grad.setAttribute('y1','0'); grad.setAttribute('y2','1');
+  const s1 = document.createElementNS(xmlns,'stop'); s1.setAttribute('offset','0%'); s1.setAttribute('stop-color', '#6366f1'); s1.setAttribute('stop-opacity','0.14');
+  const s2 = document.createElementNS(xmlns,'stop'); s2.setAttribute('offset','100%'); s2.setAttribute('stop-color', '#06b6d4'); s2.setAttribute('stop-opacity','0.02');
+  grad.appendChild(s1); grad.appendChild(s2); defs.appendChild(grad); svg.appendChild(defs);
+
+  const area = document.createElementNS(xmlns,'path');
+  const areaD = smooth + ` L ${padding.l+innerW} ${padding.t+innerH} L ${padding.l} ${padding.t+innerH} Z`;
+  area.setAttribute('d', areaD); area.setAttribute('fill','url(#g3)'); area.setAttribute('opacity','0.95');
+  svg.appendChild(area);
+
+  const path = document.createElementNS(xmlns,'path'); path.setAttribute('d', smooth); path.setAttribute('fill','none'); path.setAttribute('stroke','#3730a3'); path.setAttribute('stroke-width','3'); path.setAttribute('stroke-linecap','round');
+  svg.appendChild(path);
+
+  // points
+  values.forEach((v,i)=>{
+    const cx = xAt(i), cy = yScale(v);
+    const g = document.createElementNS(xmlns,'g'); g.setAttribute('transform',`translate(${cx},${cy})`);
+    const circ = document.createElementNS(xmlns,'circle'); circ.setAttribute('r',5); circ.setAttribute('fill','#fff'); circ.setAttribute('stroke','#3730a3'); circ.setAttribute('stroke-width',2);
+    const lbl = document.createElementNS(xmlns,'text'); lbl.setAttribute('x',0); lbl.setAttribute('y',-12); lbl.setAttribute('font-size',12); lbl.setAttribute('fill','#0f172a'); lbl.setAttribute('text-anchor','middle');
+    lbl.textContent = metric === 'steps' ? v.toLocaleString() : (metric==='weight'? v.toFixed(1) : v.toFixed(1));
+    g.appendChild(circ); g.appendChild(lbl); svg.appendChild(g);
+    g.addEventListener('mouseenter', ()=>{ circ.setAttribute('r',7); circ.setAttribute('stroke-width',2.4); });
+    g.addEventListener('mouseleave', ()=>{ circ.setAttribute('r',5); circ.setAttribute('stroke-width',2); });
+  });
+
+  // x labels
+  labels.forEach((lab,i)=>{
+    const tx = document.createElementNS(xmlns,'text'); tx.setAttribute('x', xAt(i)); tx.setAttribute('y', height - 8); tx.setAttribute('font-size',12); tx.setAttribute('fill','#64748b'); tx.setAttribute('text-anchor','middle');
+    tx.textContent = new Date(lab).toLocaleDateString();
+    svg.appendChild(tx);
+  });
+
+  chartEl.appendChild(svg);
+
+  // stats
+  const avg = values.reduce((a,b)=>a+b,0)/values.length;
+  document.getElementById('avgVal').textContent = metric === 'steps' ? Math.round(avg).toLocaleString() : avg.toFixed(1);
+  const best = metric === 'steps' ? Math.max(...values) : (metric === 'weight' ? Math.min(...values) : Math.max(...values));
+  document.getElementById('bestVal').textContent = metric === 'weight' ? best.toFixed(1) : (metric === 'steps' ? best.toLocaleString() : best.toFixed(1));
+  const change = (((values[values.length-1] - values[0]) / Math.max(1, Math.abs(values[0]))) * 100);
+  const chText = (change >= 0 ? '+' : '') + change.toFixed(1) + '%';
+  const trendEl = document.getElementById('trendVal'); trendEl.textContent = chText; trendEl.style.color = change >= 0 ? '#059669' : '#ef4444';
+}
+
+/* smooth path helper (Catmull-Rom -> Bezier) */
+function makeSmoothPath(points){
+  if(points.length===0) return '';
+  if(points.length===1) return `M ${points[0].x} ${points[0].y}`;
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for(let i=0;i<points.length-1;i++){
+    const p0 = points[i-1] || points[i];
+    const p1 = points[i];
+    const p2 = points[i+1];
+    const p3 = points[i+2] || p2;
+    const bp1x = p1.x + (p2.x - p0.x)/6;
+    const bp1y = p1.y + (p2.y - p0.y)/6;
+    const bp2x = p2.x - (p3.x - p1.x)/6;
+    const bp2y = p2.y - (p3.y - p1.y)/6;
+    d += ` C ${bp1x} ${bp1y}, ${bp2x} ${bp2y}, ${p2.x} ${p2.y}`;
+  }
+  return d;
+}
+
+/* Global state & init */
+let globalData = loadData();
+let currentMetric = 'steps';
+
+document.querySelectorAll('.btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMetric = btn.getAttribute('data-metric');
+    renderChart(currentMetric);
+  });
+});
+
+renderCards(globalData);
+renderChart(currentMetric);
+saveData(globalData);
+
+// responsive chart redraw on resize
+let resizeTimer = null;
+window.addEventListener('resize', ()=>{ clearTimeout(resizeTimer); resizeTimer = setTimeout(()=> renderChart(currentMetric), 140); });
+
+// helper console reset
+console.log('Dashboard loaded. Reset: localStorage.removeItem("' + STORAGE_KEY + '"); location.reload();');
+
+</script>
+</body>
+</html>
