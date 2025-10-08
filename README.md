@@ -111,8 +111,8 @@ This is a 4-person group project:
 
 - **Anubhab Das** — GitHub: `https://github.com/anubhab7105`
 - **Pranay Ojha** — GitHub: `https://github.com/pranayojha123`
-- **Member 3** — GitHub: `https://github.com/<username3>`
-- **Member 4** — GitHub: `https://github.com/<username4>`
+- **Charita Gopivarthnam** — GitHub: `https://github.com/gcharita25`
+- **Likith Kumar** — GitHub: `https://github.com/Likithhub`
 
 ---
 
