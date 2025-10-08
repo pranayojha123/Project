@@ -109,10 +109,10 @@ ant
 ## Team / Contributors
 This is a 4-person group project:
 
-- **Anubhab Das** — GitHub: `https://github.com/anubhab7105`
-- **Pranay Ojha** — GitHub: `https://github.com/pranayojha123`
-- **Charita Gopivarthnam** — GitHub: `https://github.com/gcharita25`
-- **Likith Kumar** — GitHub: `https://github.com/Likithhub`
+- **Anubhab Das** — GitHub: [@anubhab7105](https://github.com/anubhab7105)
+- **Pranay Ojha** — GitHub: [@pranayojha123](https://github.com/pranayojha123)
+- **Charita Gopivarthnam** — GitHub: [@gcharita25](https://github.com/gcharita25)
+- **Likith Kumar** — GitHub:[@Likithhub](https://github.com/Likithhub)
 
 ---
 
